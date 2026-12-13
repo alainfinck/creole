@@ -67,14 +67,14 @@ for(let d of [-1,1]){
 rod([-1.11,5.27,0],[1.11,5.27,0],.08,0xe5794a,roof)
 function palm(x,z,h){let prev=[x,0,z];for(let j=1;j<=9;j++){let next=[x+.45*Math.sin(j*.3),h*j/9,z];rod(prev,next,.15-j*.006,j%2?0x92633d:0x805031,garden);prev=next}
 for(let j=0;j<12;j++){let angle=j*2.4,rad=1.6+rand()*.65,k=.45+rand()*.8;let point=(t,w)=>[prev[0]+Math.cos(angle)*rad*t+w*Math.sin(angle),h+Math.sin(pi*t)*k-.56*t,z+Math.sin(angle)*rad*t-w*Math.cos(angle)]
-for(let f=0;f<6;f++){let t=f/6,u=t+1/6;for(let d of [-1,1])face(point(t,0),point(u,0),point(t+.04,d*.39*Math.sin(pi*u*.92)),d===1?0x30844e:0x5da744,garden)}}
+for(let f=0;f<6;f++){let t=f/6,u=t+1/6;for(let d of [-1,1])face(point(t,0),point(u,0),point(t+.04,d*.39*Math.sin(pi*u*.92)),d===1?0x30844e:0x5da744,garden);for(let d of [-1,1])face(point(u,0),point(t+.04,d*.39*Math.sin(pi*u*.92)),point(u+.04,d*.39*Math.sin(pi*(u+1/6)*.92)),d===1?0x30844e:0x5da744,garden)}}
 }
 palm(-5.1,1.45,5.2);palm(5,-3.4,4.7)
 for(let j=0;j<46;j++){let x=(j%2?1:-1)*(1.55+rand()*3.88),z=3.43+rand()*.86;if(j>29){x=Math.sign(x)*5.13;z=rand()*6-3}
 let h=.25+rand()*.49;O([0x428954,0x297558,0x589538][j%3],x,h*.46,z,h*.76,h,h*.73,garden)
 for(let k=0;k<3;k++)O(j%2?0xfc7042:0xffca51,x+rand()*.4-.2,h*1.25,z+rand()*.35,.086,.093,.083,garden)}
 const air=new T.Group(),rain=new T.Group();scene.add(air,rain)
-for(let i=0;i<36;i++){let p=mesh(cyl,0x24b6ff,0,2,0,.048,.49,.048,air);p.rotation.x=pi/2}
+for(let i=0;i<36;i++){let p=mesh(cyl,0x24b6ff,0,2,0,.048,.49,.048,air);p.rotation.x=pi/2;if(i%3===0){let arrow=mesh(new T.ConeGeometry(.15,.35,10),0x0080d9,0,.29,0,1,1,1,p);arrow.scale.set(21,2,21)}}
 for(let i=0;i<240;i++)mesh(cyl,0x3394db,rand()*12-6,rand()*9,rand()*10-5,.015,.24,.015,rain)
 let goal=[.54,.46,1,0,2,0],now=goal.slice(),W,H,hover=null
 const pins=D.map((a,j)=>{let b=document.createElement('button');b.className='pin';b.setAttribute('aria-label',a[0]);b.textContent=j+1;b.onclick=()=>choose(j);stage.append(b);return b})
@@ -93,14 +93,14 @@ function home(m=0){
 function choose(j){
  selected=j;let [title,msg,pos,a,b,m,page,caption]=D[j];setMode(m);goal=[a,b,j===5?1.55:2.08,...pos]
  if(!renderer)$('fallback').src='photo'+j+'.webp'
- panel.innerHTML='<div class="row"><button id="back">← Tous les détails</button><small>0'+(j+1)+' / 06</small></div><h1>'+title+'</h1><p>'+msg+'</p><button id="photo"><img alt="'+caption+'" src="photo'+j+'.webp"><span>⤢ Agrandir</span></button><a id="credit" target="_blank" rel="noopener" href="'+sources[j]+'">'+caption+' ↗</a><div class="row"><a href="diaporama.html#'+page+'">Diapo '+page+' ↗</a><button id="next">Détail suivant →</button></div>'
+ panel.innerHTML='<div class="row"><button id="back">← Tous les détails</button><small>0'+(j+1)+' / 06</small></div><h1>'+title+'</h1><p>'+msg+'</p><button id="photo"><img alt="'+caption+'" src="photo'+j+'.webp"><span>⤢ Agrandir</span></button><a id="credit" target="_blank" rel="noopener" href="'+sources[j]+'">'+caption+' ↗</a><div class="row"><a href="diaporama.html?v=2#'+page+'">Diapo '+page+' ↗</a><button id="next">Détail suivant →</button></div>'
  $('back').onclick=()=>home();$('next').onclick=()=>choose((j+1)%6);$('photo').onclick=()=>show('photo'+j+'.webp',caption,false);panel.scrollTop=0
  if(document.fullscreenElement)document.exitFullscreen()
  if(innerWidth<=850)window.scrollTo({top:0,behavior:'smooth'})
 }
 function show(src,alt,qr){let im=pop.querySelector('img');im.src=src;im.alt=alt;$('copy').hidden=!qr;$('copy').textContent='Copier le lien';pop.showModal()}
 $('share').onclick=()=>show('qr.png','Lien vers la visite',true)
-$('copy').onclick=async()=>{let u=new URL('./',location.href).href;try{await navigator.clipboard.writeText(u);$('copy').textContent='Lien copié'}catch{prompt('Adresse du site',u)}}
+$('copy').onclick=async()=>{let u=new URL('./?visite=3d2',location.href).href;try{await navigator.clipboard.writeText(u);$('copy').textContent='Lien copié'}catch{prompt('Adresse du site',u)}}
 modes.forEach((b,j)=>b.onclick=()=>home(j))
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen?stage.requestFullscreen():stage.classList.toggle('expanded')
 $('reset').onclick=()=>home()
@@ -110,10 +110,20 @@ function resize(){W=stage.clientWidth;H=stage.clientHeight;renderer.setSize(W,H)
 home()
 if(renderer){
  new ResizeObserver(resize).observe(stage);resize()
- const can=renderer.domElement,pts=new Map(),dist=()=>{let [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
- can.onpointerdown=e=>{can.setPointerCapture(e.pointerId);pts.set(e.pointerId,e)}
+ let origin=null;const can=renderer.domElement,pts=new Map(),dist=()=>{let [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
+ can.onpointerdown=e=>{can.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);origin=pts.size===1?[e.clientX,e.clientY]:null}
  can.onpointermove=e=>{let old=pts.get(e.pointerId);if(!old)return;let d=pts.size===2?dist():0;pts.set(e.pointerId,e);if(d)zoom(dist()/d);else{goal[0]-=(e.x-old.x)*.009;goal[1]=Math.max(.04,Math.min(1.48,goal[1]+(e.y-old.y)*.007))}dirty=true}
- can.onlostpointercapture=can.onpointerup=can.onpointercancel=e=>pts.delete(e.pointerId)
+ can.onlostpointercapture=can.onpointercancel=e=>pts.delete(e.pointerId)
+ can.onpointerup=e=>{
+ pts.delete(e.pointerId)
+ if(!origin||Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>5)return
+ const bounds=can.getBoundingClientRect(),pick=new T.Raycaster()
+ pick.setFromCamera({x:2*(e.clientX-bounds.left)/W-1,y:1-2*(e.clientY-bounds.top)/H},camera)
+ const hit=pick.intersectObjects(roof.visible?[house,roof]:[house],true)[0]
+ if(!hit)return
+ const {x,y,z}=hit.point
+ choose(hit.object.parent===roof?(y<3.51?4:0):y<.85?3:y>3.32?5:z>1.8?1:2)
+ }
  can.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0014))},{passive:false})
  window.addEventListener('keydown',e=>{if(pop.open)return;if(e.key==='Escape'){stage.classList.remove('expanded');home()}if(e.key==='ArrowRight'||e.key==='ArrowLeft'){goal[0]+=e.key==='ArrowRight'?.2:-.2;dirty=true}if(e.key==='+')zoom(1.2);if(e.key==='-')zoom(.83)})
  const ray=new T.Raycaster()
@@ -124,7 +134,7 @@ if(renderer){
  for(let j=0;j<6;j++){let delta=goal[j]-now[j];if(Math.abs(delta)>.0005){dirty=true;now[j]+=delta*.14}else now[j]=goal[j]}
  let [a,b,z,x,y,v]=now,t=V(x,y,v),dir=V(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b))
  camera.position.copy(t).addScaledVector(dir,32);camera.lookAt(t)
- let scale=Math.min(W/15,H/(H<460?14.6:12.3))*z
+ let scale=Math.min(W/16.1,H/(H<460?14.6:12.3))*z
  camera.left=-(camera.right=W/2/scale);camera.bottom=-(camera.top=H/2/scale);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  garden.visible=selected<0
  if(mode===2)air.children.forEach((o,j)=>{let u=(time*.003+j%12*.88)%10.56;o.position.set((Math.floor(j/12)-1)*2.52,2.1+.08*Math.sin(u),u-5)})
